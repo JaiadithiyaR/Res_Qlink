@@ -1,0 +1,190 @@
+You are a senior full-stack architect designing a production-grade emergency intelligence platform.
+
+Upgrade and build ResQLink as a full stack system using FastAPI as the primary backend for AI and business logic, while preserving the command center dashboard UI.
+
+The system must feel like a real emergency operations platform used by dispatch centers and must require authentication before access.
+
+PRIMARY GOAL:
+Create a secure, real-time, AI-powered decision support platform with human-in-the-loop controls.
+
+AUTHENTICATION:
+
+Implement login-first workflow:
+
+* Login page before dashboard
+* Secure authentication
+* Session management
+* Logout functionality
+
+Implement role-based access:
+
+Roles:
+
+* Dispatcher
+* Supervisor
+* Administrator
+
+Permissions:
+
+* Dispatcher: manage incidents and dispatch
+* Supervisor: monitor and override
+* Admin: manage users and system
+
+Add demo accounts:
+[dispatcher@resqlink.ai](mailto:dispatcher@resqlink.ai) / demo123
+[supervisor@resqlink.ai](mailto:supervisor@resqlink.ai) / demo123
+[admin@resqlink.ai](mailto:admin@resqlink.ai) / demo123
+
+BACKEND ARCHITECTURE:
+
+Use FastAPI as backend service.
+
+Create APIs:
+
+POST /auth/login
+POST /auth/logout
+GET /auth/me
+
+POST /incidents/create
+GET /incidents/list
+GET /incidents/{id}
+PATCH /incidents/update
+
+POST /triage/analyze
+POST /triage/severity
+POST /triage/entities
+POST /triage/summary
+
+POST /dispatch/send
+GET /analytics/metrics
+
+CORE SYSTEM MODULES:
+
+1. Incident Ingestion
+   Support:
+
+* Manual entry
+* Public reporting
+* Voice upload
+* Media attachments
+* GPS capture
+* Timestamp
+
+Store incidents in database.
+
+2. AI Triage Engine
+   Implement AI pipeline:
+
+* Incident classification
+* Entity extraction
+* Severity scoring
+* Urgency level
+* Explanation summary
+* Confidence indicator
+
+Display insights clearly.
+
+3. Human Safety Controls
+   Add:
+
+* Dispatcher override
+* Confirmation prompts
+* Audit logging
+
+4. Real-Time Priority Queue
+   Maintain:
+
+* Severity-based ordering
+* SLA timers
+* Critical highlighting
+* Live updates
+
+5. Command Center Dashboard
+   Preserve UI:
+
+* Map view
+* Incident details
+* Alerts
+* Workflow controls
+* Live indicators
+
+6. Resource Matching
+   Detect:
+
+* Nearby responders
+* Estimated arrival time
+
+7. Dispatch Workflow
+   Allow:
+
+* Dispatch action
+* Status updates
+* Response timer
+
+8. Analytics Dashboard
+   Provide:
+
+* Incident trends
+* Severity distribution
+* Response times
+* Queue metrics
+
+9. Integration APIs
+   Allow external systems to:
+
+* Push incidents
+* Query queue
+
+10. Simulation Mode
+    Add:
+
+* Incident generator
+* Surge simulation
+
+DATABASE:
+
+Use PostgreSQL or Supabase.
+
+Create tables:
+
+* Users
+* Incidents
+* Audit logs
+* Dispatch logs
+* Analytics
+
+REAL-TIME:
+
+Use WebSockets or polling for updates.
+
+DESIGN REQUIREMENTS:
+
+Maintain command center style:
+
+* Dark theme
+* High contrast alerts
+* Status badges
+* Live activity indicators
+* Minimal cognitive load
+
+SAFETY RULES:
+
+* Never auto-resolve incidents
+* Require human approval
+* Show AI confidence warnings
+* Log all actions
+
+DELIVERABLE:
+
+Generate:
+
+* Full FastAPI backend
+* Frontend integration
+* Authentication flow
+* Protected routes
+* Database schema
+* API documentation
+* Sample data
+* Clean architecture
+
+Ensure system is reliable, secure, realistic, and impressive for demonstration.
