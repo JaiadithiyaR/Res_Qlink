@@ -42,7 +42,17 @@ export function useCreateIncident() {
         body: JSON.stringify(validated),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to create incident");
+      if (!res.ok) {
+        let details: any = null;
+        try {
+          details = await res.json();
+        } catch (error) {
+          details = null;
+        }
+        const message = details?.message || "Failed to create incident";
+        const field = details?.field ? ` (${details.field})` : "";
+        throw new Error(`${message}${field}`);
+      }
       return parseWithLogging(api.incidents.create.responses[201], await res.json(), "incidents.create");
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [api.incidents.list.path] }),
@@ -65,8 +75,15 @@ export function useUpdateIncident() {
       return parseWithLogging(api.incidents.update.responses[200], await res.json(), "incidents.update");
     },
     onSuccess: (_, variables) => {
+      // Invalidate and immediately refetch all incident queries
       queryClient.invalidateQueries({ queryKey: [api.incidents.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.incidents.get.path, variables.id] });
+      
+      // Force refetch after a small delay to ensure backend update is committed
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: [api.incidents.list.path] });
+        queryClient.refetchQueries({ queryKey: [api.incidents.get.path, variables.id] });
+      }, 100);
     },
   });
 }
@@ -112,5 +129,43 @@ export function useDispatchIncident() {
       queryClient.invalidateQueries({ queryKey: [api.incidents.get.path, variables.incidentId] });
       queryClient.invalidateQueries({ queryKey: [api.analytics.metrics.path] });
     },
+  });
+}
+
+export function useAutoDispatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (incidentId: number) => {
+      const validated = api.dispatch.auto.input.parse({ incidentId });
+      const res = await fetch(api.dispatch.auto.path, {
+        method: api.dispatch.auto.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validated),
+        credentials: "include",
+      });
+      if (res.status === 404) throw new Error("Incident not found");
+      if (!res.ok) throw new Error("Auto dispatch failed");
+      return parseWithLogging(api.dispatch.auto.responses[200], await res.json(), "dispatch.auto");
+    },
+    onSuccess: (_, incidentId) => {
+      queryClient.invalidateQueries({ queryKey: [api.incidents.get.path, incidentId] });
+      queryClient.invalidateQueries({ queryKey: [api.incidents.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.dispatch.assignment.path, incidentId] });
+    },
+  });
+}
+
+export function useDispatchAssignment(incidentId: number) {
+  return useQuery({
+    queryKey: [api.dispatch.assignment.path, incidentId],
+    queryFn: async () => {
+      const url = buildUrl(api.dispatch.assignment.path, { incidentId });
+      const res = await fetch(url, { credentials: "include" });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("Failed to fetch dispatch assignment");
+      return parseWithLogging(api.dispatch.assignment.responses[200], await res.json(), "dispatch.assignment");
+    },
+    enabled: !!incidentId,
+    refetchInterval: 4000,
   });
 }

@@ -2,13 +2,52 @@ import { useIncidents } from "@/hooks/use-incidents";
 import { SeverityBadge } from "@/components/severity-badge";
 import { Link } from "wouter";
 import { format } from "date-fns";
-import { Search, Filter, ArrowUpRight } from "lucide-react";
+import { Search, Filter, ArrowUpRight, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Incidents() {
   const { data: incidents, isLoading } = useIncidents();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/incidents/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete incident');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/incidents/list'] });
+      toast({
+        title: "Incident Deleted",
+        description: "The incident has been successfully removed.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete the incident.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDelete = (id: number, title: string) => {
+    if (window.confirm(`Are you sure you want to delete "${title}"?`)) {
+      deleteMutation.mutate(id);
+    }
+  };
 
   const filtered = incidents?.filter(inc => {
     const matchesSearch = inc.title.toLowerCase().includes(search.toLowerCase()) || 
@@ -103,12 +142,22 @@ export default function Incidents() {
                       {format(new Date(incident.createdAt!), "MMM dd, HH:mm:ss")}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <Link 
-                        href={`/incidents/${incident.id}`}
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-secondary text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
-                      >
-                        <ArrowUpRight className="w-4 h-4" />
-                      </Link>
+                      <div className="flex items-center justify-end gap-2">
+                        <Link 
+                          href={`/incidents/${incident.id}`}
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-secondary text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                        <button
+                          onClick={() => handleDelete(incident.id, incident.title)}
+                          disabled={deleteMutation.isPending}
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Delete incident"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))

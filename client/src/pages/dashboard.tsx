@@ -3,7 +3,7 @@ import { useAnalyticsMetrics } from "@/hooks/use-analytics";
 import { MockRadarMap } from "@/components/mock-radar-map";
 import { SeverityBadge } from "@/components/severity-badge";
 import { Link } from "wouter";
-import { AlertCircle, Clock, CheckCircle2, ChevronRight } from "lucide-react";
+import { AlertCircle, Clock, CheckCircle2, ChevronRight, ShieldAlert } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
 

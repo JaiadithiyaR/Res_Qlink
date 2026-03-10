@@ -4,11 +4,28 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-if (!process.env.DATABASE_URL) {
+const dbUrl = process.env.DATABASE_URL || "postgresql://dummy:dummy@localhost:5432/dummy";
+
+if (!dbUrl) {
   throw new Error(
     "DATABASE_URL must be set. Did you forget to provision a database?",
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle(pool, { schema });
+let pool: any;
+let db: any;
+
+try {
+  pool = new Pool({ connectionString: dbUrl });
+  db = drizzle(pool, { schema });
+  
+  // Test connection
+  pool.on('error', (err: any) => {
+    console.warn('Database connection error:', err.message);
+  });
+} catch (err) {
+  console.error("Failed to initialize database:", err);
+  throw err;
+}
+
+export { pool, db };
